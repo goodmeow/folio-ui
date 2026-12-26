@@ -38,13 +38,15 @@ describe('repository hygiene and versioning', () => {
     expect(rootCatalog).toContain('ThemeContext')
   })
 
-  it('declares the GPL-3.0-only project license consistently', () => {
-    expect(JSON.parse(read('package.json')).license).toBe('GPL-3.0-only')
-    expect(JSON.parse(read('packages/ui/package.json')).license).toBe('GPL-3.0-only')
-    expect(JSON.parse(read('apps/docs/package.json')).license).toBe('GPL-3.0-only')
-    const license = read('LICENSE')
-    expect(license).toContain('GNU GENERAL PUBLIC LICENSE')
-    expect(license).toContain('Version 3, 29 June 2007')
+  it('declares the MIT project license consistently', () => {
+    expect(JSON.parse(read('package.json')).license).toBe('MIT')
+    expect(JSON.parse(read('packages/ui/package.json')).license).toBe('MIT')
+    expect(JSON.parse(read('apps/docs/package.json')).license).toBe('MIT')
+    for (const licensePath of ['LICENSE', 'packages/ui/LICENSE']) {
+      const license = read(licensePath)
+      expect(license).toContain('MIT License')
+      expect(license).toContain('Permission is hereby granted')
+    }
   })
 
   it('ignores build output, dependencies, env files, and local scratch', () => {
@@ -70,7 +72,7 @@ describe('repository hygiene and versioning', () => {
     const contributing = read('CONTRIBUTING.md')
     expect(contributing).toContain('npm ci')
     expect(contributing).toContain('npm run verify:build')
-    expect(contributing).toContain('GPL-3.0-only')
+    expect(contributing).toContain('MIT')
     expect(read('.nvmrc').trim()).toMatch(/^\d+/)
     expect(JSON.parse(read('package.json')).engines.node).toBe('>=20.19.0')
     const ci = read('.github/workflows/ci.yml')

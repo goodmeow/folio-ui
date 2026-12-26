@@ -22,10 +22,9 @@ npm install @goodmeow-prj/folio-ui-prj
 
 ### Local or landing-style consumption
 
-The project is licensed `GPL-3.0-only`; consuming apps must comply with that
-license (see [`LICENSE`](./LICENSE)). To consume an unpublished local build
-from a sibling app or landing page, build and pack (or install the package
-directory) first:
+The project is licensed under the MIT License; see [`LICENSE`](./LICENSE).
+To consume an unpublished local build from a sibling app or landing page,
+build and pack (or install the package directory) first:
 
 ```bash
 npm run build
@@ -265,8 +264,8 @@ and version checks in CI (`.github/workflows/ci.yml`).
 
 ## License
 
-This project is licensed under the **GNU General Public License v3.0**
-(`GPL-3.0-only`). See [`LICENSE`](./LICENSE) for the full license text.
+This project is licensed under the **MIT License** (`MIT`). See
+[`LICENSE`](./LICENSE) for the full license text.
 
 ## Attribution
 

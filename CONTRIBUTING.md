@@ -126,7 +126,6 @@ scripts/                     # Repo hygiene: sanitize and version check/bump
 
 ## License
 
-This project is licensed under the GNU General Public License v3.0
-(`GPL-3.0-only`). By contributing, you agree that your contributions are
-provided under the same license. Keep the Google AI Studio attribution in
-`THIRD_PARTY_NOTICES.md` intact.
+This project is licensed under the MIT License (`MIT`). By contributing, you
+agree that your contributions are provided under the same license. Keep the
+Google AI Studio attribution in `THIRD_PARTY_NOTICES.md` intact.
