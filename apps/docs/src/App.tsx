@@ -62,7 +62,7 @@ function DocsApp() {
       </a>
       <MastheadBand
         folio="001"
-        title="Folio UI Framework"
+        title="Folio UI"
         logo={<span>folio | Docs</span>}
         sections={PAGE_GROUPS.map((group) => ({
           id: group.id,

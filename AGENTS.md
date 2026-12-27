@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI agents working in the Folio UI Framework repository.
+Guidance for AI agents working in the Folio UI repository.
 
 ## What this is
 

@@ -1,4 +1,4 @@
-# Contributing to Folio UI Framework
+# Contributing to Folio UI
 
 Thanks for helping improve `@goodmeow-prj/folio-ui-prj`. This repository is a small
 npm-workspace monorepo: the library lives in `packages/ui` and the public
