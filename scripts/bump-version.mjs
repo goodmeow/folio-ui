@@ -21,16 +21,9 @@ const writeJson = (path, value) => {
   writeFileSync(resolve(root, path), `${JSON.stringify(value, null, 2)}\n`)
 }
 
-for (const path of [
-  'package.json',
-  'packages/ui/package.json',
-  'apps/docs/package.json',
-]) {
+for (const path of ['package.json', 'packages/ui/package.json']) {
   const pkg = readJson(path)
   pkg.version = next
-  if (path === 'apps/docs/package.json') {
-    pkg.dependencies = { ...pkg.dependencies, '@goodmeow-prj/folio-ui-prj': next }
-  }
   writeJson(path, pkg)
 }
 
@@ -40,12 +33,6 @@ if (!lock.packages['']) lock.packages[''] = {}
 lock.packages[''].version = next
 if (lock.packages['packages/ui']) {
   lock.packages['packages/ui'].version = next
-}
-if (lock.packages['apps/docs']) {
-  lock.packages['apps/docs'].version = next
-  if (lock.packages['apps/docs'].dependencies?.['@goodmeow-prj/folio-ui-prj']) {
-    lock.packages['apps/docs'].dependencies['@goodmeow-prj/folio-ui-prj'] = next
-  }
 }
 writeJson('package-lock.json', lock)
 

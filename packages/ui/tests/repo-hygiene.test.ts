@@ -11,19 +11,9 @@ describe('repository hygiene and versioning', () => {
     expect(version).toMatch(/^\d+\.\d+\.\d+/)
     expect(JSON.parse(read('package.json')).version).toBe(version)
     expect(JSON.parse(read('packages/ui/package.json')).version).toBe(version)
-    expect(JSON.parse(read('apps/docs/package.json')).version).toBe(version)
-    expect(
-      JSON.parse(read('apps/docs/package.json')).dependencies?.[
-        '@goodmeow-prj/folio-ui-prj'
-      ],
-    ).toBe(version)
     const lock = JSON.parse(read('package-lock.json'))
     expect(lock.packages[''].version).toBe(version)
     expect(lock.packages['packages/ui'].version).toBe(version)
-    expect(lock.packages['apps/docs'].version).toBe(version)
-    expect(
-      lock.packages['apps/docs'].dependencies?.['@goodmeow-prj/folio-ui-prj'],
-    ).toBe(version)
     expect(read('CHANGELOG.md')).toContain(`## [${version}]`)
   })
 
@@ -41,7 +31,6 @@ describe('repository hygiene and versioning', () => {
   it('declares the MIT project license consistently', () => {
     expect(JSON.parse(read('package.json')).license).toBe('MIT')
     expect(JSON.parse(read('packages/ui/package.json')).license).toBe('MIT')
-    expect(JSON.parse(read('apps/docs/package.json')).license).toBe('MIT')
     for (const licensePath of ['LICENSE', 'packages/ui/LICENSE']) {
       const license = read(licensePath)
       expect(license).toContain('MIT License')
@@ -51,7 +40,7 @@ describe('repository hygiene and versioning', () => {
 
   it('ignores build output, dependencies, env files, and local scratch', () => {
     const ignore = read('.gitignore')
-    for (const pattern of ['node_modules/', 'dist/', 'coverage/', '.opencode/', 'opencode.jsonc', '.superpowers/', 'docs/superpowers/', '.env', '*.log', '*.tgz']) {
+    for (const pattern of ['node_modules/', 'dist/', 'coverage/', '.opencode/', 'opencode.jsonc', '.superpowers/', 'docs/superpowers/', 'apps/docs/', '.env', '*.log', '*.tgz']) {
       expect(ignore).toContain(pattern)
     }
   })
@@ -76,7 +65,7 @@ describe('repository hygiene and versioning', () => {
     expect(read('.nvmrc').trim()).toMatch(/^\d+/)
     expect(JSON.parse(read('package.json')).engines.node).toBe('>=20.19.0')
     const ci = read('.github/workflows/ci.yml')
-    for (const command of ['npm ci', 'npm test', 'npm run typecheck', 'npm run build', 'npm run verify:build', 'npm run docs:build', 'npm run sanitize', 'npm run version:check']) {
+    for (const command of ['npm ci', 'npm test', 'npm run typecheck', 'npm run build', 'npm run verify:build', 'npm run sanitize', 'npm run version:check']) {
       expect(ci).toContain(command)
     }
     expect(read('.github/pull_request_template.md')).toContain('npm run sanitize')

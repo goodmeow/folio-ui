@@ -236,9 +236,6 @@ npm run build        # Vite ESM library + CSS composition + declarations
 npm run verify:build # exports map, CSS contents, runtime import, package files
 ```
 
-The workspace docs/playground builds from the repository root with
-`npm run docs:build`.
-
 ## License
 
 This package is licensed under the **MIT License** (`MIT`). See

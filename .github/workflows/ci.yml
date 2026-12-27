@@ -37,9 +37,6 @@ jobs:
       - name: Verify build and exports
         run: npm run verify:build
 
-      - name: Build docs
-        run: npm run docs:build
-
       - name: Repo hygiene
         run: npm run sanitize
 

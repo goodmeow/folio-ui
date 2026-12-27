@@ -1,8 +1,7 @@
 # Contributing to Folio UI
 
 Thanks for helping improve `@goodmeow-prj/folio-ui-prj`. This repository is a small
-npm-workspace monorepo: the library lives in `packages/ui` and the public
-docs/playground app lives in `apps/docs`.
+npm-workspace monorepo: the library lives in `packages/ui`.
 
 ## Requirements
 
@@ -27,19 +26,17 @@ Run from the repository root:
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Full Vitest suite (components, charts, WCAG contrast, CSS/token, docs/package config, hygiene) |
+| `npm test` | Full Vitest suite (components, charts, WCAG contrast, CSS/token, package config, hygiene) |
 | `npm run typecheck` | Strict TypeScript check for the library |
 | `npm run build` | Build ESM library, CSS exports, and type declarations into `packages/ui/dist` |
 | `npm run verify:build` | Verify export map, CSS exports, package files, and runtime imports (run `npm run build` first) |
-| `npm run docs:dev` | Build the library then start the Vite docs/playground dev server |
-| `npm run docs:build` | Production build of the docs app |
 | `npm run sanitize` | Scan tracked files for local absolute paths/secrets |
-| `npm run version:check` | Verify `VERSION`, package manifests (including the docs dependency on `@goodmeow-prj/folio-ui-prj`), lockfile, and `CHANGELOG.md` stay in sync |
+| `npm run version:check` | Verify `VERSION`, package manifests, lockfile, and `CHANGELOG.md` stay in sync |
 
 Before opening a PR, run:
 
 ```bash
-npm test && npm run typecheck && npm run build && npm run verify:build && npm run docs:build && npm run sanitize && npm run version:check
+npm test && npm run typecheck && npm run build && npm run verify:build && npm run sanitize && npm run version:check
 ```
 
 ## Repository layout
@@ -54,7 +51,6 @@ packages/ui/                 # Library package (npm name: @goodmeow-prj/folio-ui
   src/utils/                 # cx, contrast, CSV, announce
   tests/                     # Cross-cutting CSS/contrast/config/hygiene tests
   scripts/                   # build-css.mjs and verify-build.mjs
-apps/docs/                   # Vite React docs/playground (26 component pages)
 scripts/                     # Repo hygiene: sanitize and version check/bump
 ```
 
@@ -69,9 +65,8 @@ scripts/                     # Repo hygiene: sanitize and version check/bump
 4. **Keep the library dependency-free**: React and ReactDOM remain peer
    dependencies; do not add runtime dependencies without prior agreement.
 5. **Update documentation for public API changes**:
-   - add/update the page in `apps/docs/src/pages.tsx`
-   - add/update its live demo in `apps/docs/src/demos.tsx`
-   - add/update its props metadata in `apps/docs/src/page-props.ts`
+   update `README.md`, `packages/ui/README.md`, and `CHANGELOG.md`; the public
+   docs site lives in the separate `folio-web` repository.
 6. **Run the full pre-PR command list above** and keep test output clean.
 7. **Commit** with a clear imperative message (for example
    `feat(button): add loading state`) and open a pull request using the
@@ -80,7 +75,7 @@ scripts/                     # Repo hygiene: sanitize and version check/bump
 ## Design and code conventions
 
 - The visual source of truth is the Folio design system: tokens live in
-  `packages/ui/src/styles/tokens.css` and docs/README describe usage.
+  `packages/ui/src/styles/tokens.css` and the READMEs describe usage.
 - Sharp `0px` corners, `1px` hairlines, no shadows or glassmorphism; only the
   active pager dot and half-moon theme glyph may be circular.
 - Use CSS custom properties (`var(--...)`) only; never hardcode colors in

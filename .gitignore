@@ -10,6 +10,9 @@ coverage/
 .vitepress/cache/
 .vitepress/dist/
 
+# Local-only docs playground (public docs live in folio-web)
+apps/docs/
+
 # Local tooling / scratch (OpenCode, Superpowers, plans, worktrees)
 .opencode/
 opencode/

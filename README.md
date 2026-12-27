@@ -238,8 +238,6 @@ npm test               # Vitest + Testing Library suite
 npm run typecheck      # strict TypeScript check
 npm run build          # Vite ESM library + CSS composition + declarations
 npm run verify:build   # exports map, CSS contents, and runtime import checks
-npm run docs:build     # production build of the Vite docs/playground app
-npm run docs:dev       # build library then start the docs dev server
 npm run sanitize       # scan tracked files for local paths/secrets
 npm run version:check  # verify VERSION, manifests, lockfile, and CHANGELOG
 npm run version:bump -- 0.2.0
@@ -249,8 +247,8 @@ Run `npm run build` before `npm run verify:build`.
 
 ## Versioning
 
-`VERSION` is the source of truth (`MAJOR.MINOR.PATCH`, SemVer). Root,
-library, and docs package manifests plus `package-lock.json` workspace entries
+`VERSION` is the source of truth (`MAJOR.MINOR.PATCH`, SemVer). Root and
+library package manifests plus `package-lock.json` workspace entries
 stay in sync, and each release gets a `## [<version>]` entry in
 [`CHANGELOG.md`](./CHANGELOG.md). Use `npm run version:bump -- <semver>`,
 update the changelog, then run `npm run version:check`.
@@ -259,7 +257,7 @@ update the changelog, then run `npm run version:check`.
 
 Contributions are welcome. Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) for
 setup, commands, repository layout, design conventions, and the pull request
-checklist. Every PR runs tests, typecheck, build/verify, docs build, sanitize,
+checklist. Every PR runs tests, typecheck, build/verify, sanitize,
 and version checks in CI (`.github/workflows/ci.yml`).
 
 ## License

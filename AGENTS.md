@@ -6,8 +6,7 @@ Guidance for AI agents working in the Folio UI repository.
 
 `@goodmeow-prj/folio-ui-prj` is a standalone, reusable React 18 + Vite + TypeScript
 component framework implementing the **Folio** editorial design system. It ships 7 WCAG 2.2 AA themes, layout primitives, overlays,
-data tables, 10 accessible SVG/HTML chart archetypes, a docs/playground app,
-and a publish-ready ESM package.
+data tables, 10 accessible SVG/HTML chart archetypes, and a publish-ready ESM package.
 
 ```
 folio/
@@ -19,9 +18,8 @@ folio/
 │   │   ├── hooks/                 # reveal, count-up, scroll, shortcuts, chart width
 │   │   ├── styles/                # tokens.css, components.css, charts.css, base.css
 │   │   └── utils/                 # cx, contrast, csv, announce
-│   ├── tests/                     # cross-cutting CSS/contrast/docs/package tests
+│   ├── tests/                     # cross-cutting CSS/contrast/package/hygiene tests
 │   └── scripts/                   # build-css.mjs, verify-build.mjs
-├── apps/docs/                     # Vite docs/playground (26 component pages)
 ├── scripts/                       # repo hygiene: sanitize, version check/bump
 ├── CHANGELOG.md                   # Keep a Changelog format
 ├── VERSION                        # Synchronized semver source of truth
@@ -39,8 +37,6 @@ npm test               # Vitest + Testing Library + CSS/contrast/config tests
 npm run typecheck      # strict TypeScript (library)
 npm run build          # Vite ESM lib + CSS composition + declarations
 npm run verify:build   # export map, CSS contents, runtime import check
-npm run docs:build     # build library then docs app (strict tsc + Vite)
-npm run docs:dev       # build library then start docs dev server
 npm run sanitize       # scan tracked files for local paths/secrets
 npm run version:check  # VERSION <-> package manifests <-> lockfile <-> CHANGELOG
 npm run version:bump -- 0.2.0
@@ -79,12 +75,8 @@ npm run version:bump -- 0.2.0
 - **Tests:** co-located `*.test.ts(x)` with Testing Library/user-event, plus
   cross-cutting tests in `packages/ui/tests/` (7-theme WCAG
   contrast, chart contrast, CSS token/radius/shadow checks, exports, package
-  config, docs config, repo hygiene). TDD for behavior changes. Keep test
+  config, repo hygiene). TDD for behavior changes. Keep test
   output pristine.
-- **Docs app:** dogfoods the built package via workspace (`@goodmeow-prj/folio-ui-prj`);
-  zero-FOUC inline script in `index.html` must match `getThemeInitScript()`.
-  Every page includes live demo, usage snippet, props summary, accessibility
-  note.
 - **Consumer integration:** keep root and `packages/ui/README.md` in sync
   (exports, theme runtime behavior, integration guidance). Document Folio CSS
   as unlayered (Tailwind v4 recipe using `layer(folio)` before `utilities`,
@@ -100,14 +92,13 @@ npm run version:bump -- 0.2.0
 - License: `MIT` (see `LICENSE`); keep `"license": "MIT"` in workspace
   `package.json` manifests and preserve the Google AI Studio attribution in
   `THIRD_PARTY_NOTICES.md`.
-- `VERSION` is the source of truth (`MAJOR.MINOR.PATCH`, SemVer). Root,
-  library, and docs `package.json` versions, the docs dependency
-  `@goodmeow-prj/folio-ui-prj`, and `package-lock.json` workspace entries stay in sync.
+- `VERSION` is the source of truth (`MAJOR.MINOR.PATCH`, SemVer). Root and
+  library `package.json` versions plus `package-lock.json` workspace entries stay in sync.
 - `npm run version:bump -- <semver>` updates all version fields; add the
   matching `## [<version>]` section to `CHANGELOG.md`, then run
   `npm run version:check`.
 - Before publishing: `npm test && npm run typecheck && npm run build &&
-  npm run verify:build && npm run docs:build && npm run sanitize &&
+  npm run verify:build && npm run sanitize &&
   npm run version:check`, then `npm pack --dry-run -w @goodmeow-prj/folio-ui-prj`.
 - Package `files` must include `dist`, `README.md`, and
   `THIRD_PARTY_NOTICES.md` (attribution for the Google AI Studio "Interactive
@@ -119,6 +110,8 @@ npm run version:bump -- 0.2.0
   paths. `npm run sanitize` scans tracked files; run it before commit/release.
 - Generated output (`node_modules/`, `dist/`, `coverage/`, `.superpowers/`,
   tarballs, logs) is ignored by `.gitignore`; don't force-add it.
+- Local-only `apps/docs/` is gitignored; public documentation lives in the
+  separate `folio-web` repository.
 - Use temporary paths or repo-relative paths in docs/tests, not machine paths.
 - Data URL/formula safety (`toCsv`, `escapeCsvCell`) and theme id allowlists
   are security invariants; don't relax them.
@@ -129,6 +122,6 @@ npm run version:bump -- 0.2.0
   execution → review.
 - Keep changes scoped; update spec/plan/docs when behavior or public API
   changes. Commit by explicit paths with imperative messages.
-- Definition of done: tests, typecheck, build, verify:build, docs:build, and
-  sanitize pass; docs/props updated for public API changes; no new runtime
+- Definition of done: tests, typecheck, build, verify:build, and
+  sanitize pass; README/CHANGELOG updated for public API changes; no new runtime
   dependencies; no visual/a11y regressions against the Folio design tokens.

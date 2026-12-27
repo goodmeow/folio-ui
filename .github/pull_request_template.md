@@ -6,7 +6,7 @@
 
 - [ ] Bug fix
 - [ ] New component / feature
-- [ ] Documentation / docs app
+- [ ] Documentation
 - [ ] Refactor / maintenance
 - [ ] Release / versioning
 
@@ -16,9 +16,8 @@
 - [ ] `npm test` passes
 - [ ] `npm run typecheck` passes
 - [ ] `npm run build` and `npm run verify:build` pass
-- [ ] `npm run docs:build` passes
 - [ ] `npm run sanitize` passes
-- [ ] Docs updated (`apps/docs` pages, demos, and props metadata) for public API changes
+- [ ] Docs updated (`README.md`, `packages/ui/README.md`, `CHANGELOG.md`) for public API changes
 - [ ] No new runtime dependencies without prior agreement
 - [ ] Visual/accessibility checked against Folio tokens (0px corners, hairlines, no shadows, 7 themes, keyboard/ARIA)
 - [ ] `CHANGELOG.md` updated for user-visible changes / releases
