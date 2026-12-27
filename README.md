@@ -1,4 +1,4 @@
-# Folio UI Framework
+# Folio UI
 
 An editorial data & dashboard React component framework built on the Folio
 design system. It ships 7 WCAG 2.2 AA themes, sharp `0px` corners,
