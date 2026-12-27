@@ -1,7 +1,13 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { announce } from '../../utils/announce'
 import { cx } from '../../utils/cx'
-import { clamp, extent, scaleLinear } from '../chart-math'
+import {
+  clamp,
+  cleanValue,
+  extent,
+  scaleLinear,
+  truncateLabel,
+} from '../chart-math'
 
 export interface WaterfallItem {
   id: string
@@ -23,10 +29,6 @@ const PLOT_RIGHT = 460
 const PLOT_TOP = 28
 const PLOT_BOTTOM = 224
 
-function truncateLabel(label: string): string {
-  return label.length > 13 ? `${label.slice(0, 12)}…` : label
-}
-
 export function WaterfallChart({
   items,
   title,
@@ -45,17 +47,23 @@ export function WaterfallChart({
   > = []
   let running = 0
   for (const item of items) {
-    const value = Number.isFinite(item.value) ? item.value : 0
+    const value = cleanValue(item.value)
+    if (value === null) continue
     const isTotal = item.kind === 'total'
     const start = isTotal ? 0 : running
     const end = isTotal ? value : start + value
+    if (!Number.isFinite(end)) continue
     running = end
     planned.push({ ...item, value, isTotal, start, end })
   }
 
   if (planned.length === 0) {
     return (
-      <div className="folio-waterfall-chart">
+      <div
+        className="folio-waterfall-chart"
+        role="group"
+        aria-label={title ?? 'Waterfall chart'}
+      >
         <p className="folio-chart-empty">No data</p>
       </div>
     )
@@ -200,7 +208,7 @@ export function WaterfallChart({
                 y={PLOT_BOTTOM + 20}
                 textAnchor="middle"
               >
-                {truncateLabel(bar.label)}
+                {truncateLabel(bar.label, 13)}
               </text>
             </g>
           )

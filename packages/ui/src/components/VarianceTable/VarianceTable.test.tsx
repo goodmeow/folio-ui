@@ -96,6 +96,90 @@ describe('VarianceTable', () => {
     expect(container.innerHTML).not.toMatch(/NaN|Infinity/)
   })
 
+  it('tones negative variances by direction and higherIsBetter', () => {
+    render(
+      <VarianceTable
+        rows={[
+          { id: 'revenue', label: 'Revenue', actual: 900, comparison: 1000 },
+          {
+            id: 'costs',
+            label: 'Costs',
+            actual: 380,
+            comparison: 400,
+            higherIsBetter: false,
+          },
+        ]}
+      />,
+    )
+    const revenue = screen.getByRole('rowheader', { name: 'Revenue' }).closest('tr')
+    expect(revenue).toHaveTextContent('-100')
+    expect(revenue).toHaveTextContent('-10.0%')
+    expect(revenue?.querySelector('.folio-variance-delta--unfavorable')).not.toBeNull()
+    expect(revenue).toHaveTextContent('unfavorable')
+    const costs = screen.getByRole('rowheader', { name: 'Costs' }).closest('tr')
+    expect(costs).toHaveTextContent('-20')
+    expect(costs).toHaveTextContent('-5.0%')
+    expect(costs?.querySelector('.folio-variance-delta--favorable')).not.toBeNull()
+    expect(costs).toHaveTextContent('favorable')
+  })
+
+  it('falls back for invalid percentDigits and handles overflowing math', () => {
+    const { container, rerender } = render(
+      <VarianceTable
+        percentDigits={-1}
+        rows={[{ id: 'a', label: 'A', actual: 120, comparison: 100 }]}
+      />,
+    )
+    const row = () => screen.getByRole('rowheader', { name: 'A' }).closest('tr')
+    expect(row()).toHaveTextContent('+20.0%')
+
+    rerender(
+      <VarianceTable
+        percentDigits={101}
+        rows={[{ id: 'a', label: 'A', actual: 120, comparison: 100 }]}
+      />,
+    )
+    expect(row()).toHaveTextContent('+20.0%')
+
+    rerender(
+      <VarianceTable
+        percentDigits={2}
+        rows={[
+          {
+            id: 'overflow',
+            label: 'Overflow',
+            actual: Number.MAX_VALUE,
+            comparison: -Number.MAX_VALUE,
+          },
+          {
+            id: 'percent',
+            label: 'Percent overflow',
+            actual: Number.MAX_VALUE,
+            comparison: Number.MIN_VALUE,
+          },
+        ]}
+      />,
+    )
+    expect(container.innerHTML).not.toMatch(/NaN|Infinity/)
+    const overflow = screen
+      .getByRole('rowheader', { name: 'Overflow' })
+      .closest('tr')
+    expect(overflow?.querySelectorAll('td')[2]).toHaveTextContent('—')
+    expect(overflow?.querySelectorAll('td')[3]).toHaveTextContent('—')
+    const percent = screen
+      .getByRole('rowheader', { name: 'Percent overflow' })
+      .closest('tr')
+    expect(percent?.querySelectorAll('td')[3]).toHaveTextContent('—')
+
+    rerender(
+      <VarianceTable
+        percentDigits={2}
+        rows={[{ id: 'a', label: 'A', actual: 120, comparison: 100 }]}
+      />,
+    )
+    expect(row()).toHaveTextContent('+20.00%')
+  })
+
   it('renders an empty state and forwards ref and attributes', () => {
     const ref = createRef<HTMLTableElement>()
     render(

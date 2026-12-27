@@ -40,7 +40,7 @@ describe('RatingScale', () => {
     expect(marks(document.body)).toHaveLength(3)
 
     rerender(<RatingScale value={1.6} max={3} />)
-    const rounded = screen.getByRole('img', { name: '1.6 of 3' })
+    const rounded = screen.getByRole('img', { name: '1.5 of 3' })
     expect(rounded).toBeInTheDocument()
     expect(
       document.querySelectorAll('.folio-rating-mark--three-quarter'),
@@ -49,6 +49,10 @@ describe('RatingScale', () => {
 
     rerender(<RatingScale value={1.3} max={3} />)
     expect(document.querySelectorAll('.folio-rating-mark--quarter')).toHaveLength(1)
+
+    rerender(<RatingScale value={8 / 3} label="Control" showValue />)
+    const precise = screen.getByRole('img', { name: 'Control: 2.75 of 4' })
+    expect(precise).toHaveTextContent('2.75/4')
   })
 
   it('forwards ref, className, and native attributes', () => {

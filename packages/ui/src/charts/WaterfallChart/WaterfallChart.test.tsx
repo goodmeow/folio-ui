@@ -75,8 +75,11 @@ describe('WaterfallChart', () => {
     expectFiniteMarkup(container)
   })
 
-  it('handles empty data and non-finite values', () => {
-    const { container, rerender } = render(<WaterfallChart items={[]} />)
+  it('skips non-finite and overflowing values and uses the empty state when none remain', () => {
+    const { container, rerender } = render(
+      <WaterfallChart items={[]} title="Empty bridge" />,
+    )
+    expect(screen.getByRole('group', { name: 'Empty bridge' })).toBeInTheDocument()
     expect(screen.getByText('No data')).toBeInTheDocument()
     expect(container.querySelector('svg')).toBeNull()
 
@@ -88,7 +91,44 @@ describe('WaterfallChart', () => {
         ]}
       />,
     )
+    expect(bars(container)).toHaveLength(1)
+    expect(bars(container)[0]).toHaveAttribute('aria-label', 'Total: 5')
+    expectFiniteMarkup(container)
+
+    rerender(
+      <WaterfallChart
+        items={[
+          { id: 'a', label: 'A', value: Number.MAX_VALUE },
+          { id: 'b', label: 'B', value: Number.MAX_VALUE },
+        ]}
+      />,
+    )
+    expect(bars(container)).toHaveLength(1)
+    expectFiniteMarkup(container)
+
+    rerender(
+      <WaterfallChart
+        items={[
+          { id: 'a', label: 'Bad', value: Number.NaN },
+          { id: 'b', label: 'Also bad', value: Number.POSITIVE_INFINITY },
+        ]}
+      />,
+    )
+    expect(screen.getByText('No data')).toBeInTheDocument()
+    expect(container.querySelector('svg')).toBeNull()
+  })
+
+  it('hides a connector when a total does not match the running sum', () => {
+    const { container } = render(
+      <WaterfallChart
+        items={[
+          { id: 'a', label: 'Revenue', value: 10 },
+          { id: 'total', label: 'Adjusted', value: 7, kind: 'total' },
+        ]}
+      />,
+    )
     expect(bars(container)).toHaveLength(2)
+    expect(container.querySelectorAll('.folio-waterfall-connector')).toHaveLength(0)
     expectFiniteMarkup(container)
   })
 })

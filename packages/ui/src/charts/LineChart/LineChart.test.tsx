@@ -81,10 +81,59 @@ describe('LineChart', () => {
     expectFiniteMarkup(container)
   })
 
-  it('shows an empty state and handles all-null series', () => {
-    const { container, rerender } = render(
-      <LineChart labels={labels} series={[]} />,
+  it('pads flat series so y-axis ticks show a real range', () => {
+    const { container } = render(
+      <LineChart
+        labels={['A', 'B']}
+        series={[{ id: 'flat', label: 'Flat', values: [50, 50] }]}
+      />,
     )
+    const yTicks = Array.from(container.querySelectorAll('.folio-line-tick'))
+      .filter((tick) => tick.getAttribute('x') === '38')
+      .map((tick) => Number(tick.textContent))
+    expect(yTicks).toEqual([55, 50, 45])
+    expect(new Set(yTicks).size).toBe(3)
+    expectFiniteMarkup(container)
+  })
+
+  it('handles extreme values and samples dense x-axis labels', () => {
+    const denseLabels = Array.from({ length: 10 }, (_, index) => `P${index}`)
+    const { container, rerender } = render(
+      <LineChart
+        labels={denseLabels}
+        series={[
+          {
+            id: 'extreme',
+            label: 'Extreme',
+            values: denseLabels.map((_, index) =>
+              index % 2 === 0 ? Number.MAX_VALUE : -Number.MAX_VALUE,
+            ),
+          },
+        ]}
+      />,
+    )
+    expectFiniteMarkup(container)
+    const xLabels = Array.from(
+      container.querySelectorAll('.folio-line-tick'),
+    ).filter((tick) => tick.getAttribute('x') !== '38')
+    expect(xLabels).toHaveLength(4)
+
+    rerender(
+      <LineChart
+        labels={['A', 'B']}
+        series={[
+          { id: 'flat', label: 'Flat', values: [Number.MAX_VALUE, Number.MAX_VALUE] },
+        ]}
+      />,
+    )
+    expectFiniteMarkup(container)
+  })
+
+  it('shows an empty state, keeps the title, and handles all-null series', () => {
+    const { container, rerender } = render(
+      <LineChart labels={labels} series={[]} title="Empty trend" />,
+    )
+    expect(screen.getByRole('group', { name: 'Empty trend' })).toBeInTheDocument()
     expect(screen.getByText('No data')).toBeInTheDocument()
     expect(container.querySelector('svg')).toBeNull()
 

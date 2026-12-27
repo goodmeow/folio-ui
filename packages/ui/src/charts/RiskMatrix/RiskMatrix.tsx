@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { announce } from '../../utils/announce'
 import { cx } from '../../utils/cx'
+import { clamp, SERIES_TONES, truncateLabel } from '../chart-math'
 
 export type RiskMatrixTone = 'a' | 'b' | 'c'
 
@@ -27,16 +28,6 @@ const PLOT_TOP = 24
 const PLOT_SIZE = 360
 const PLOT_RIGHT = PLOT_LEFT + PLOT_SIZE
 const PLOT_BOTTOM = PLOT_TOP + PLOT_SIZE
-const TONES: readonly RiskMatrixTone[] = ['a', 'b', 'c']
-
-function clampNumber(value: number, max: number): number {
-  if (!Number.isFinite(value)) return 0
-  return Math.min(Math.max(value, 0), max)
-}
-
-function truncate(label: string): string {
-  return label.length > 16 ? `${label.slice(0, 15)}…` : label
-}
 
 export function RiskMatrix({
   items,
@@ -55,9 +46,9 @@ export function RiskMatrix({
     )
     .map((item, index) => ({
       ...item,
-      tone: item.tone ?? TONES[index % TONES.length],
-      likelihood: clampNumber(item.likelihood, safeMax),
-      impact: clampNumber(item.impact, safeMax),
+      tone: item.tone ?? SERIES_TONES[index % SERIES_TONES.length],
+      likelihood: clamp(item.likelihood, 0, safeMax),
+      impact: clamp(item.impact, 0, safeMax),
     }))
 
   if (safeItems.length === 0) {
@@ -86,6 +77,25 @@ export function RiskMatrix({
   const activeId = safeItems.some((item) => item.id === rawActiveId)
     ? rawActiveId
     : (safeItems[0]?.id ?? null)
+  const coordinateGroups = new Map<string, number[]>()
+  safeItems.forEach((item, index) => {
+    const key = `${item.likelihood}:${item.impact}`
+    const group = coordinateGroups.get(key)
+    if (group) group.push(index)
+    else coordinateGroups.set(key, [index])
+  })
+  const markOffsets = safeItems.map(() => ({ dx: 0, dy: 0 }))
+  for (const group of coordinateGroups.values()) {
+    if (group.length < 2) continue
+    const radius = group.length <= 6 ? 9 : 14
+    group.forEach((itemIndex, position) => {
+      const angle = (2 * Math.PI * position) / group.length - Math.PI / 2
+      markOffsets[itemIndex] = {
+        dx: Math.cos(angle) * radius,
+        dy: Math.sin(angle) * radius,
+      }
+    })
+  }
 
   const moveFrom = (item: (typeof safeItems)[number], key: string) => {
     let dx = 0
@@ -237,9 +247,10 @@ export function RiskMatrix({
         >
           {impactLabel}
         </text>
-        {safeItems.map((item) => {
-          const x = xFor(item.likelihood)
-          const y = yFor(item.impact)
+        {safeItems.map((item, index) => {
+          const offset = markOffsets[index] ?? { dx: 0, dy: 0 }
+          const x = xFor(item.likelihood) + offset.dx
+          const y = yFor(item.impact) + offset.dy
           const name = `${item.label}: likelihood ${item.likelihood}, impact ${item.impact}`
           const active = item.id === activeId
           return (
@@ -270,7 +281,7 @@ export function RiskMatrix({
                   x > PLOT_LEFT + PLOT_SIZE * 0.7 ? 'end' : 'start'
                 }
               >
-                {truncate(item.label)}
+                {truncateLabel(item.label, 16)}
               </text>
             </g>
           )

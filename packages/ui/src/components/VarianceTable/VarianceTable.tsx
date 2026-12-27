@@ -87,6 +87,12 @@ export const VarianceTable = forwardRef<HTMLTableElement, VarianceTableProps>(
   ) {
     const hasNotes = rows.some((row) => row.note != null)
     const columnCount = hasNotes ? 6 : 5
+    const safePercentDigits =
+      Number.isInteger(percentDigits) &&
+      percentDigits >= 0 &&
+      percentDigits <= 20
+        ? percentDigits
+        : 1
 
     return (
       <div className="folio-data-table-wrap">
@@ -125,15 +131,23 @@ export const VarianceTable = forwardRef<HTMLTableElement, VarianceTableProps>(
               rows.map((row) => {
                 const actual = finiteOrNull(row.actual)
                 const comparison = finiteOrNull(row.comparison)
-                const variance =
+                const rawVariance =
                   actual !== null && comparison !== null
                     ? actual - comparison
                     : null
-                const percent =
+                const variance =
+                  rawVariance !== null && Number.isFinite(rawVariance)
+                    ? rawVariance
+                    : null
+                const rawPercent =
                   variance !== null &&
                   comparison !== null &&
                   comparison !== 0
                     ? (variance / Math.abs(comparison)) * 100
+                    : null
+                const percent =
+                  rawPercent !== null && Number.isFinite(rawPercent)
+                    ? rawPercent
                     : null
                 const favorable: 'favorable' | 'unfavorable' | 'neutral' =
                   variance === null || variance === 0
@@ -192,7 +206,7 @@ export const VarianceTable = forwardRef<HTMLTableElement, VarianceTableProps>(
                         >
                           {percent === null
                             ? '—'
-                            : `${percent > 0 ? '+' : ''}${percent.toFixed(percentDigits)}%`}
+                            : `${percent > 0 ? '+' : ''}${percent.toFixed(safePercentDigits)}%`}
                         </span>
                       </VarianceValue>
                     </td>

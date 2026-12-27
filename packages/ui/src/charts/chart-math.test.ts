@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   clamp,
+  cleanValue,
   extent,
   linePoints,
   olsRegression,
   scaleLinear,
+  truncateLabel,
 } from './chart-math'
 
 function parsePoints(points: string): Array<[number, number]> {
@@ -53,6 +55,39 @@ describe('scaleLinear', () => {
     expect(scale(-100)).toBe(20)
     expect(scale(100)).toBe(20)
     expect(Number.isNaN(scale(0))).toBe(false)
+  })
+
+  it('maps domains that overflow subtraction without NaN or Infinity', () => {
+    const scale = scaleLinear(
+      -Number.MAX_VALUE,
+      Number.MAX_VALUE,
+      0,
+      100,
+    )
+    expect(scale(-Number.MAX_VALUE)).toBeCloseTo(0, 10)
+    expect(scale(0)).toBeCloseTo(50, 10)
+    expect(scale(Number.MAX_VALUE)).toBeCloseTo(100, 10)
+    expect(Number.isFinite(scale(1))).toBe(true)
+  })
+})
+
+describe('cleanValue', () => {
+  it('returns finite numbers and null for everything else', () => {
+    expect(cleanValue(0)).toBe(0)
+    expect(cleanValue(-4.5)).toBe(-4.5)
+    expect(cleanValue(null)).toBeNull()
+    expect(cleanValue(undefined)).toBeNull()
+    expect(cleanValue(Number.NaN)).toBeNull()
+    expect(cleanValue(Number.POSITIVE_INFINITY)).toBeNull()
+  })
+})
+
+describe('truncateLabel', () => {
+  it('keeps short labels and truncates long labels with an ellipsis', () => {
+    expect(truncateLabel('2024')).toBe('2024')
+    expect(truncateLabel('1234567890')).toBe('1234567890')
+    expect(truncateLabel('12345678901')).toBe('123456789…')
+    expect(truncateLabel('Long category', 8)).toBe('Long ca…')
   })
 })
 

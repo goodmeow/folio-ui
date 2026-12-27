@@ -32,11 +32,18 @@ export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(
     { items, title, format = String, className, ...rest },
     ref,
   ) {
-    if (items.length === 0) {
+    const validItems = items.flatMap((item) => {
+      const value = finite(item.value)
+      return value === null ? [] : [{ ...item, value }]
+    })
+
+    if (validItems.length === 0) {
       return (
         <div
           ref={ref}
           {...rest}
+          role="group"
+          aria-label={title ?? 'Bullet chart'}
           className={cx('folio-bullet-chart', className)}
         >
           <p className="folio-chart-empty">No data</p>
@@ -52,8 +59,8 @@ export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(
         aria-label={title ?? 'Bullet chart'}
         className={cx('folio-bullet-chart', className)}
       >
-        {items.map((item) => {
-          const value = finite(item.value) ?? 0
+        {validItems.map((item) => {
+          const value = item.value
           const target = finite(item.target)
           const ranges = (item.ranges ?? [])
             .filter((range) => Number.isFinite(range.to) && range.to > 0)
@@ -74,12 +81,12 @@ export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(
           const valuePct = pct(value)
           const targetPct = target !== null ? pct(target) : null
           let rangeFrom = 0
-          const bands = ranges.map((range) => {
+          const bands = ranges.map((range, index) => {
             const left = pct(rangeFrom)
             const right = pct(range.to)
             rangeFrom = range.to
             return {
-              key: range.to,
+              key: `${range.to}-${index}`,
               tone: range.tone ?? 'mid',
               left,
               width: Math.max(0, right - left),

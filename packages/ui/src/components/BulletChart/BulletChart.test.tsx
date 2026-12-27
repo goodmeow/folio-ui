@@ -98,6 +98,40 @@ describe('BulletChart', () => {
     expect(container.innerHTML).not.toMatch(/NaN|Infinity/)
   })
 
+  it('skips non-finite values and uses the empty state when none remain', () => {
+    const { container, rerender } = render(
+      <BulletChart
+        title="KPI"
+        items={[
+          { id: 'bad', label: 'Missing', value: Number.NaN, target: 10 },
+          { id: 'good', label: 'Revenue', value: 120, target: 100, max: 200 },
+        ]}
+      />,
+    )
+    expect(screen.queryByText('Missing')).not.toBeInTheDocument()
+    expect(container.querySelectorAll('.folio-bullet-row')).toHaveLength(1)
+    expect(
+      screen.getByRole('img', { name: 'Revenue: 120, target 100' }),
+    ).toBeInTheDocument()
+
+    rerender(
+      <BulletChart
+        title="Empty KPI"
+        items={[
+          {
+            id: 'bad',
+            label: 'Missing',
+            value: Number.POSITIVE_INFINITY,
+          },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('group', { name: 'Empty KPI' })).toBeInTheDocument()
+    expect(screen.getByText('No data')).toBeInTheDocument()
+    expect(container.querySelector('.folio-bullet-row')).toBeNull()
+    expect(container.innerHTML).not.toMatch(/NaN|Infinity/)
+  })
+
   it('renders an empty state and forwards ref and attributes', () => {
     const ref = createRef<HTMLDivElement>()
     render(

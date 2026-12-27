@@ -1,7 +1,13 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { announce } from '../../utils/announce'
 import { cx } from '../../utils/cx'
-import { extent, scaleLinear } from '../chart-math'
+import {
+  cleanValue,
+  extent,
+  scaleLinear,
+  SERIES_TONES,
+  truncateLabel,
+} from '../chart-math'
 
 export type GroupedBarTone = 'a' | 'b' | 'c'
 
@@ -25,15 +31,6 @@ const PLOT_LEFT = 46
 const PLOT_RIGHT = 464
 const PLOT_TOP = 20
 const PLOT_BOTTOM = 228
-const TONES: readonly GroupedBarTone[] = ['a', 'b', 'c']
-
-function cleanValue(value: number | null | undefined): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
-}
-
-function truncate(label: string): string {
-  return label.length > 10 ? `${label.slice(0, 9)}…` : label
-}
 
 export function GroupedBarChart({
   labels,
@@ -46,7 +43,7 @@ export function GroupedBarChart({
 
   const safeSeries = series.map((item, index) => ({
     ...item,
-    tone: item.tone ?? TONES[index % TONES.length],
+    tone: item.tone ?? SERIES_TONES[index % SERIES_TONES.length],
   }))
 
   const values = safeSeries.flatMap((item) =>
@@ -69,11 +66,18 @@ export function GroupedBarChart({
   const plotWidth = PLOT_RIGHT - PLOT_LEFT
   const slot = plotWidth / labels.length
   const seriesCount = Math.max(safeSeries.length, 1)
-  const barWidth = Math.max(4, Math.min(24, (slot * 0.68) / seriesCount))
+  const barWidth = Math.min(24, (slot * 0.68) / seriesCount)
   const barGap = seriesCount > 1 ? Math.min(3, barWidth * 0.18) : 0
   const groupWidth = seriesCount * barWidth + (seriesCount - 1) * barGap
   const zeroY = scaleY(0)
-  const midpoint = (yMax + yMin) / 2
+  const midpoint = yMin / 2 + yMax / 2
+  const maxTicks = Math.max(2, Math.floor(plotWidth / 64))
+  const tickIndices =
+    labels.length <= maxTicks
+      ? labels.map((_, index) => index)
+      : Array.from({ length: maxTicks }, (_, index) =>
+          Math.round((index * (labels.length - 1)) / (maxTicks - 1)),
+        )
 
   type Bar = {
     key: string
@@ -196,15 +200,15 @@ export function GroupedBarChart({
         >
           {format(yMin)}
         </text>
-        {labels.map((label, labelIndex) => (
+        {[...new Set(tickIndices)].map((labelIndex) => (
           <text
-            key={`${label}-${labelIndex}`}
+            key={labelIndex}
             className="folio-grouped-tick"
             x={PLOT_LEFT + slot * (labelIndex + 0.5)}
             y={PLOT_BOTTOM + 24}
             textAnchor="middle"
           >
-            {truncate(label)}
+            {truncateLabel(labels[labelIndex] ?? '')}
           </text>
         ))}
         {bars.map((bar, index) => {

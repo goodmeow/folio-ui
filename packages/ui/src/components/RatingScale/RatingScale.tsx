@@ -36,7 +36,7 @@ export const RatingScale = forwardRef<HTMLSpanElement, RatingScaleProps>(
     const remainder = rounded - full
     const accessibleLabel =
       ariaLabel ??
-      (label ? `${label}: ${raw} of ${safeMax}` : `${raw} of ${safeMax}`)
+      (label ? `${label}: ${rounded} of ${safeMax}` : `${rounded} of ${safeMax}`)
 
     return (
       <span
@@ -87,7 +87,7 @@ export const RatingScale = forwardRef<HTMLSpanElement, RatingScaleProps>(
         })}
         {showValue ? (
           <span className="folio-rating-value folio-num" aria-hidden="true">
-            {raw}/{safeMax}
+            {rounded}/{safeMax}
           </span>
         ) : null}
       </span>

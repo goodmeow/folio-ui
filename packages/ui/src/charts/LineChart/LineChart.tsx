@@ -1,7 +1,13 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { announce } from '../../utils/announce'
 import { cx } from '../../utils/cx'
-import { extent, scaleLinear } from '../chart-math'
+import {
+  cleanValue,
+  extent,
+  scaleLinear,
+  SERIES_TONES,
+  truncateLabel,
+} from '../chart-math'
 import { useChartWidth } from '../useChartWidth'
 
 export type LineTone = 'a' | 'b' | 'c'
@@ -25,15 +31,6 @@ const PLOT_LEFT = 46
 const PLOT_RIGHT_INSET = 16
 const PLOT_TOP = 20
 const PLOT_BOTTOM = 232
-const TONES: readonly LineTone[] = ['a', 'b', 'c']
-
-function cleanValue(value: number | null | undefined): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
-}
-
-function truncate(label: string): string {
-  return label.length > 10 ? `${label.slice(0, 9)}…` : label
-}
 
 export function LineChart({
   labels,
@@ -49,7 +46,7 @@ export function LineChart({
 
   const safeSeries = series.map((item, index) => ({
     ...item,
-    tone: item.tone ?? TONES[index % TONES.length],
+    tone: item.tone ?? SERIES_TONES[index % SERIES_TONES.length],
     values: labels.map((_, labelIndex) => cleanValue(item.values[labelIndex])),
   }))
 
@@ -59,15 +56,21 @@ export function LineChart({
 
   if (labels.length === 0 || finiteValues.length === 0) {
     return (
-      <div className="folio-line-chart" ref={containerRef}>
+      <div
+        className="folio-line-chart"
+        ref={containerRef}
+        role="group"
+        aria-label={title ?? 'Line chart'}
+      >
         <p className="folio-chart-empty">No data</p>
       </div>
     )
   }
 
   const [rawMin, rawMax] = extent(finiteValues)
-  const yMin = rawMin
-  const yMax = rawMax
+  const pad = rawMin === rawMax ? Math.abs(rawMin) * 0.1 || 1 : 0
+  const yMin = Number.isFinite(rawMin - pad) ? rawMin - pad : rawMin
+  const yMax = Number.isFinite(rawMax + pad) ? rawMax + pad : rawMax
   const scaleX = scaleLinear(0, Math.max(labels.length - 1, 1), PLOT_LEFT, plotRight)
   const scaleY = scaleLinear(yMin, yMax, PLOT_BOTTOM, PLOT_TOP)
   const plotMid = (PLOT_BOTTOM + PLOT_TOP) / 2
@@ -183,7 +186,7 @@ export function LineChart({
           {format(yMax)}
         </text>
         <text className="folio-line-tick" x={PLOT_LEFT - 8} y={plotMid + 4} textAnchor="end">
-          {format((yMin + yMax) / 2)}
+          {format(yMin / 2 + yMax / 2)}
         </text>
         <text className="folio-line-tick" x={PLOT_LEFT - 8} y={PLOT_BOTTOM + 4} textAnchor="end">
           {format(yMin)}
@@ -202,7 +205,7 @@ export function LineChart({
                   : 'middle'
             }
           >
-            {truncate(labels[index] ?? '')}
+            {truncateLabel(labels[index] ?? '')}
           </text>
         ))}
         {safeSeries.map((item) => (

@@ -1,5 +1,17 @@
+export const SERIES_TONES = ['a', 'b', 'c'] as const
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
+}
+
+export function cleanValue(value: number | null | undefined): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
+export function truncateLabel(label: string, maxLength = 10): string {
+  return label.length > maxLength
+    ? `${label.slice(0, maxLength - 1)}…`
+    : label
 }
 
 export function scaleLinear(
@@ -12,7 +24,17 @@ export function scaleLinear(
     const midpoint = (r0 + r1) / 2
     return () => midpoint
   }
-  const ratio = (r1 - r0) / (d1 - d0)
+  const span = d1 - d0
+  if (!Number.isFinite(span)) {
+    const halfSpan = d1 / 2 - d0 / 2
+    if (!Number.isFinite(halfSpan) || halfSpan === 0) {
+      const midpoint = (r0 + r1) / 2
+      return () => midpoint
+    }
+    const halfRatio = (r1 - r0) / halfSpan
+    return (value: number) => r0 + (value / 2 - d0 / 2) * halfRatio
+  }
+  const ratio = (r1 - r0) / span
   return (value: number) => r0 + (value - d0) * ratio
 }
 

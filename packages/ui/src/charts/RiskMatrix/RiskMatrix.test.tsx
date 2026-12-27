@@ -19,6 +19,11 @@ function marks(container: HTMLElement): SVGGElement[] {
   )
 }
 
+function expectFiniteMarkup(container: HTMLElement): void {
+  expect(container.innerHTML).not.toMatch(/NaN|Infinity/)
+  expect(container.textContent ?? '').not.toMatch(/NaN|Infinity/)
+}
+
 describe('RiskMatrix', () => {
   beforeEach(() => announceMock.mockClear())
 
@@ -86,6 +91,61 @@ describe('RiskMatrix', () => {
     )
     fireEvent.keyDown(rendered[1], { key: 'Home' })
     expect(rendered[0]).toHaveAttribute('tabindex', '0')
+  })
+
+  it('offsets marks that share the same likelihood and impact', () => {
+    const { container } = render(
+      <RiskMatrix
+        items={[
+          { id: 'a', label: 'First', likelihood: 3, impact: 3 },
+          { id: 'b', label: 'Second', likelihood: 3, impact: 3 },
+          { id: 'c', label: 'Third', likelihood: 3, impact: 3 },
+        ]}
+      />,
+    )
+    const circles = marks(container).map((mark) =>
+      mark.querySelector('circle'),
+    )
+    const centers = circles.map((circle) => ({
+      x: Number(circle?.getAttribute('cx')),
+      y: Number(circle?.getAttribute('cy')),
+    }))
+    expect(new Set(centers.map((center) => `${center.x}:${center.y}`)).size).toBe(3)
+    expectFiniteMarkup(container)
+  })
+
+  it('moves focus in every arrow direction and with End', () => {
+    const { container } = render(
+      <RiskMatrix
+        items={[
+          { id: 'center', label: 'Center', likelihood: 2, impact: 2 },
+          { id: 'right', label: 'Right', likelihood: 4, impact: 2 },
+          { id: 'up', label: 'Up', likelihood: 2, impact: 4 },
+          { id: 'down', label: 'Down', likelihood: 2, impact: 1 },
+          { id: 'left', label: 'Left', likelihood: 1, impact: 2 },
+        ]}
+      />,
+    )
+    const rendered = marks(container)
+    const press = (key: string) => {
+      fireEvent.keyDown(document.activeElement as Element, { key })
+    }
+    rendered[0].focus()
+    press('ArrowRight')
+    expect(rendered[1]).toHaveAttribute('tabindex', '0')
+    expect(document.activeElement).toBe(rendered[1])
+    press('Home')
+    press('ArrowLeft')
+    expect(rendered[4]).toHaveAttribute('tabindex', '0')
+    press('Home')
+    press('ArrowUp')
+    expect(rendered[2]).toHaveAttribute('tabindex', '0')
+    press('Home')
+    press('ArrowDown')
+    expect(rendered[3]).toHaveAttribute('tabindex', '0')
+    press('End')
+    expect(rendered[4]).toHaveAttribute('tabindex', '0')
+    expect(document.activeElement).toBe(rendered[4])
   })
 
   it('shows an empty state and filters invalid items', () => {

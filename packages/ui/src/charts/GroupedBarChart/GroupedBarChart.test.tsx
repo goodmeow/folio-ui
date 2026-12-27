@@ -78,6 +78,65 @@ describe('GroupedBarChart', () => {
     expectFiniteMarkup(container)
   })
 
+  it('keeps dense categories inside their slots and samples x-axis labels', () => {
+    const denseLabels = Array.from(
+      { length: 60 },
+      (_, index) => `Category ${index + 1}`,
+    )
+    const denseSeries: readonly GroupedBarSeries[] = [
+      { id: 'a', label: 'A', values: denseLabels.map((_, index) => index % 4) },
+      { id: 'b', label: 'B', values: denseLabels.map(() => 2) },
+      { id: 'c', label: 'C', values: denseLabels.map(() => 3) },
+    ]
+    const { container } = render(
+      <GroupedBarChart labels={denseLabels} series={denseSeries} />,
+    )
+    const rendered = bars(container)
+    expect(rendered).toHaveLength(180)
+    const geometry = rendered.map((bar) => ({
+      x: Number(bar.getAttribute('x')),
+      width: Number(bar.getAttribute('width')),
+    }))
+    expect(geometry.every((bar) => bar.width > 0)).toBe(true)
+    for (let index = 1; index < geometry.length; index += 1) {
+      expect(geometry[index].x).toBeGreaterThanOrEqual(
+        geometry[index - 1].x + geometry[index - 1].width - 1e-6,
+      )
+    }
+    const xLabels = Array.from(
+      container.querySelectorAll('.folio-grouped-tick'),
+    ).filter((tick) => tick.getAttribute('y') === '252')
+    expect(xLabels.length).toBeGreaterThanOrEqual(2)
+    expect(xLabels.length).toBeLessThan(denseLabels.length)
+    expectFiniteMarkup(container)
+  })
+
+  it('handles zero and extreme values without NaN or Infinity', () => {
+    const { container, rerender } = render(
+      <GroupedBarChart
+        labels={['Zero', 'Flat']}
+        series={[{ id: 'a', label: 'A', values: [0, 0] }]}
+      />,
+    )
+    expect(bars(container)).toHaveLength(2)
+    expectFiniteMarkup(container)
+
+    rerender(
+      <GroupedBarChart
+        labels={['Low', 'High']}
+        series={[
+          {
+            id: 'a',
+            label: 'A',
+            values: [-Number.MAX_VALUE, Number.MAX_VALUE],
+          },
+        ]}
+      />,
+    )
+    expect(bars(container)).toHaveLength(2)
+    expectFiniteMarkup(container)
+  })
+
   it('shows an empty state for missing labels or values', () => {
     const { container } = render(<GroupedBarChart labels={[]} series={series} />)
     expect(screen.getByText('No data')).toBeInTheDocument()
