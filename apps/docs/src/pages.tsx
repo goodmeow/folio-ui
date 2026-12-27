@@ -661,13 +661,18 @@ const rows: readonly VarianceTableRow[] = [
     snippet: `import { WaterfallChart } from '@goodmeow-prj/folio-ui-prj'
 
 <WaterfallChart
-  title="Profit bridge"
-  format={(value) => '$' + value + 'M'}
+  title="Operating profit bridge"
+  format={(value) =>
+    value < 0 ? '-$' + Math.abs(value) + 'M' : '$' + value + 'M'
+  }
   items={[
-    { id: 'revenue', label: 'Revenue', value: 120 },
-    { id: 'costs', label: 'Costs', value: -40 },
-    { id: 'other', label: 'Other income', value: 20 },
-    { id: 'profit', label: 'Profit', value: 100, kind: 'total' },
+    { id: 'revenue', label: 'Revenue', value: 140 },
+    { id: 'newsprint', label: 'Newsprint', value: -42 },
+    { id: 'production', label: 'Production', value: -26 },
+    { id: 'gross', label: 'Gross profit', value: 72, kind: 'total' },
+    { id: 'staff', label: 'Staff', value: -28 },
+    { id: 'marketing', label: 'Marketing', value: -16 },
+    { id: 'profit', label: 'Profit', value: 28, kind: 'total' },
   ]}
 />`,
     accessibility: 'Bars are keyboard focusable with Arrow, Home, and End navigation, announce their label and value, and each bar carries an aria-label.',

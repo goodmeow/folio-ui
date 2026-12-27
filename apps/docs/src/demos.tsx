@@ -1146,7 +1146,6 @@ const VARIANCE_ROWS: readonly VarianceTableRow[] = [
     label: 'Operating costs',
     actual: 420,
     comparison: 400,
-    level: 1,
     higherIsBetter: false,
   },
   {
@@ -1212,7 +1211,7 @@ const BULLET_FIGURE_TABLE: FigureTable = {
     { key: 'target', header: 'Target', align: 'num' },
   ],
   rows: [
-    { metric: 'Revenue', actual: '120', target: '100' },
+    { metric: 'Revenue', actual: '$120M', target: '$100M' },
     { metric: 'Margin', actual: '32%', target: '40%' },
     { metric: 'On-time delivery', actual: '92%', target: '95%' },
   ],
@@ -1230,7 +1229,9 @@ function BulletChartDemo() {
         title="KPI performance against target"
         items={BULLET_ITEMS}
         format={(value) =>
-          value <= 1 ? `${Math.round(value * 100)}%` : String(value)
+          value <= 1
+            ? `${Math.round(value * 100)}%`
+            : `$${Math.round(value)}M`
         }
       />
     </ChartFigure>
@@ -1240,12 +1241,18 @@ function BulletChartDemo() {
 /* Charts additions */
 
 const WATERFALL_ITEMS: readonly WaterfallItem[] = [
-  { id: 'revenue', label: 'Revenue', value: 120 },
-  { id: 'print', label: 'Print', value: -40 },
-  { id: 'digital', label: 'Digital', value: 20 },
-  { id: 'other', label: 'Other', value: 5 },
-  { id: 'profit', label: 'Profit', value: 105, kind: 'total' },
+  { id: 'revenue', label: 'Revenue', value: 140 },
+  { id: 'newsprint', label: 'Newsprint', value: -42 },
+  { id: 'production', label: 'Production', value: -26 },
+  { id: 'gross', label: 'Gross profit', value: 72, kind: 'total' },
+  { id: 'staff', label: 'Staff', value: -28 },
+  { id: 'marketing', label: 'Marketing', value: -16 },
+  { id: 'profit', label: 'Profit', value: 28, kind: 'total' },
 ]
+
+function formatMillions(value: number): string {
+  return value < 0 ? `-$${Math.abs(value)}M` : `$${value}M`
+}
 
 const WATERFALL_FIGURE_TABLE: FigureTable = {
   columns: [
@@ -1255,7 +1262,7 @@ const WATERFALL_FIGURE_TABLE: FigureTable = {
   ],
   rows: WATERFALL_ITEMS.map((item) => ({
     step: item.label,
-    value: item.value > 0 && item.kind !== 'total' ? `+${item.value}` : String(item.value),
+    value: formatMillions(item.value),
     kind: item.kind ?? 'delta',
   })),
 }
@@ -1264,14 +1271,14 @@ function WaterfallChartDemo() {
   return (
     <ChartFigure
       fig="Fig. 13"
-      caption="Profit bridge from revenue to operating profit"
+      caption="Operating profit bridge from revenue to profit"
       source="Source: Folio sample data"
       table={WATERFALL_FIGURE_TABLE}
     >
       <WaterfallChart
-        title="Profit bridge"
+        title="Operating profit bridge"
         items={WATERFALL_ITEMS}
-        format={(value) => `$${value}M`}
+        format={formatMillions}
       />
     </ChartFigure>
   )
@@ -1360,11 +1367,13 @@ function GroupedBarChartDemo() {
 }
 
 const RISK_ITEMS: readonly RiskMatrixItem[] = [
-  { id: 'vendor', label: 'Vendor concentration', likelihood: 4, impact: 5 },
-  { id: 'legacy', label: 'Legacy access', likelihood: 2, impact: 4, tone: 'b' },
-  { id: 'reporting', label: 'Reporting lag', likelihood: 5, impact: 1, tone: 'c' },
-  { id: 'third', label: 'Third-party endpoint', likelihood: 3, impact: 3 },
-  { id: 'change', label: 'Change management', likelihood: 3, impact: 4, tone: 'b' },
+  { id: 'breach', label: 'Data breach', likelihood: 1, impact: 5, tone: 'b' },
+  { id: 'vendor', label: 'Vendor lock-in', likelihood: 5, impact: 5, tone: 'a' },
+  { id: 'legacy', label: 'Legacy access', likelihood: 2, impact: 4, tone: 'c' },
+  { id: 'drift', label: 'Model drift', likelihood: 3, impact: 3, tone: 'a' },
+  { id: 'reporting', label: 'Reporting lag', likelihood: 5, impact: 2, tone: 'b' },
+  { id: 'supply', label: 'Supply delay', likelihood: 1, impact: 1, tone: 'c' },
+  { id: 'quality', label: 'Quality gap', likelihood: 4, impact: 1, tone: 'a' },
 ]
 
 const RISK_FIGURE_TABLE: FigureTable = {
