@@ -26,12 +26,14 @@ const GRAPHIC_PAIRS = [['violet', 'paper'], ['vermilion', 'paper'], ['magenta', 
 
 function parseThemeTokens(cssText: string) {
   const themes: Record<string, Record<string, string>> = {}
+  const cleaned = cssText.replace(/\/\*[\s\S]*?\*\//g, '')
   const blockRe = /([^{}]+)\{([^{}]+)\}/g
   let match
-  while ((match = blockRe.exec(cssText)) !== null) {
+  while ((match = blockRe.exec(cleaned)) !== null) {
     const themeMatch = match[1].match(/\[data-theme="([^"]+)"\]/)
-    if (!themeMatch) continue
-    const id = themeMatch[1]
+    const isDefaultRoot = /(^|,)\s*:root\s*(,|$)/.test(match[1])
+    if (!themeMatch && !isDefaultRoot) continue
+    const id = themeMatch ? themeMatch[1] : 'lavender-press'
     themes[id] = themes[id] ?? {}
     const propRe = /--([a-z0-9-]+)\s*:\s*([^;]+);/gi
     let prop
@@ -53,6 +55,21 @@ describe('tokens.css', () => {
     expect(parsed['riso-pastel']['paper']).toBe('#F7F2E8')
     expect(parsed['riso-pastel']['band']).toBe('#D6246E')
   })
+  it('defines root theme selectors once without duplicate selector blocks', () => {
+    const withoutComments = cssText.replace(/\/\*[\s\S]*?\*\//g, '')
+    const topLevelSelectors = [...withoutComments.matchAll(/(?:^|\n)([^\s@}][^{}]*)\{/g)]
+      .flatMap((match) => match[1].split(',').map((selector) => selector.trim()))
+
+    expect(
+      topLevelSelectors.filter((selector) => selector === ':root'),
+    ).toHaveLength(1)
+    expect(
+      topLevelSelectors.filter(
+        (selector) => selector === ':root[data-theme="night-edition"]',
+      ),
+    ).toHaveLength(1)
+  })
+
   it('defines root typography, spacing, and motion tokens', () => {
     for (const token of ['--font-sans', '--font-mono', '--t-display', '--t-kpi', '--s-8', '--ease-out', '--d-3', '--gutter', '--outer-margin', '--container-max']) {
       expect(cssText).toContain(token)

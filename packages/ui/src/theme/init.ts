@@ -27,5 +27,5 @@ export function getThemeInitScript({
     isFolioThemeId(defaultTheme) ? defaultTheme : DEFAULT_FOLIO_THEME,
   )
 
-  return `(function(){var d=${ids};var k=${key};var s=null;try{s=localStorage.getItem(k)}catch(e){}var t=d.indexOf(s)!==-1?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?${dark}:${light});document.documentElement.dataset.theme=t})();`
+  return `(function(){var d=${ids};var k=${key};var s=null;try{s=localStorage.getItem(k)}catch(e){}var t=s;if(!d.includes(s)){t=${light};if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t=${dark}}document.documentElement.dataset.theme=t})();`
 }

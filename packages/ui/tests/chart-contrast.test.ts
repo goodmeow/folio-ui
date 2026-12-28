@@ -28,12 +28,14 @@ const CHART_TEXT_OVER_FILL_PAIRS = [
 
 function parseThemeTokens(cssText: string) {
   const themes: Record<string, Record<string, string>> = {}
+  const cleaned = cssText.replace(/\/\*[\s\S]*?\*\//g, '')
   const blockRe = /([^{}]+)\{([^{}]+)\}/g
   let match
-  while ((match = blockRe.exec(cssText)) !== null) {
+  while ((match = blockRe.exec(cleaned)) !== null) {
     const themeMatch = match[1].match(/\[data-theme="([^"]+)"\]/)
-    if (!themeMatch) continue
-    const id = themeMatch[1]
+    const isDefaultRoot = /(^|,)\s*:root\s*(,|$)/.test(match[1])
+    if (!themeMatch && !isDefaultRoot) continue
+    const id = themeMatch ? themeMatch[1] : 'lavender-press'
     themes[id] = themes[id] ?? {}
     const propRe = /--([a-z0-9-]+)\s*:\s*([^;]+);/gi
     let prop

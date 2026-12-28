@@ -44,6 +44,13 @@ describe('getThemeInitScript', () => {
     expect(script).toContain('dataset.theme')
   })
 
+  it('uses includes and avoids nested ternaries in the generated inline script', () => {
+    const script = getThemeInitScript()
+    expect(script).toContain('.includes(s)')
+    expect(script).not.toContain('indexOf')
+    expect(script).not.toMatch(/\?[^;]*\?/)
+  })
+
   it('uses night-edition when nothing is saved and dark mode is preferred', () => {
     stubDark(true)
     runScript(getThemeInitScript())
